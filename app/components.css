@@ -573,14 +573,19 @@ textarea.tc-input { height: auto; min-height: 5.25rem; padding: 0.625rem 0.75rem
 
 /* variants.sheet */
 .tc-sheet-panel { position: fixed; z-index: 51; background: var(--surface); box-shadow: var(--shadow-modal); display: flex; flex-direction: column; overflow: hidden; outline: none;
-  --holo-inset: 0px; transition: transform 400ms var(--ease-enter); }
+  --holo-inset: 0px; transition: transform 400ms var(--ease-enter); transform: translate(var(--drawer-swipe-movement-x, 0), var(--drawer-swipe-movement-y, 0)); }
+.tc-sheet-viewport { position: fixed; inset: 0; z-index: 51; }
+.tc-sheet-content { display: flex; flex-direction: column; flex: 1; min-height: 0; }
+/* Under a finger the panel tracks 1:1 and the scrim thins with it; a faster flick leaves faster. */
+.tc-sheet-scrim { opacity: calc(1 - var(--drawer-swipe-progress, 0)); }
+.tc-sheet-panel[data-swiping], .tc-sheet-scrim[data-swiping] { transition-duration: 0ms; }
 .tc-sheet-panel[data-side="left"] { left: 0; top: 0; bottom: 0; width: min(19.5rem, calc(100vw - 3rem)); border-radius: 0 var(--radius-dialog) var(--radius-dialog) 0; border-right: 1px solid var(--border); }
 .tc-sheet-panel[data-side="right"] { right: 0; top: 0; bottom: 0; width: min(22.5rem, calc(100vw - 3rem)); border-radius: var(--radius-dialog) 0 0 var(--radius-dialog); border-left: 1px solid var(--border); }
 .tc-sheet-panel[data-side="bottom"] { left: 0; right: 0; bottom: 0; height: min(35rem, 85dvh); border-radius: var(--radius-dialog) var(--radius-dialog) 0 0; border-top: 1px solid var(--border); padding-top: 1rem; }
 .tc-sheet-panel[data-side="left"][data-starting-style], .tc-sheet-panel[data-side="left"][data-ending-style] { transform: translateX(-100%); }
 .tc-sheet-panel[data-side="right"][data-starting-style], .tc-sheet-panel[data-side="right"][data-ending-style] { transform: translateX(100%); }
 .tc-sheet-panel[data-side="bottom"][data-starting-style], .tc-sheet-panel[data-side="bottom"][data-ending-style] { transform: translateY(100%); }
-.tc-sheet-panel[data-ending-style] { transition-duration: 240ms; transition-timing-function: var(--ease-exit); }
+.tc-sheet-panel[data-ending-style] { transition-duration: calc(240ms * var(--drawer-swipe-strength, 1)); transition-timing-function: var(--ease-exit); }
 .tc-sheet-panel .tc-sheet-grip { margin: -0.5rem auto 0.5rem; flex: none; }
 
 /* variants.toast: slide up 1rem */

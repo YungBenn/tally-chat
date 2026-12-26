@@ -5,7 +5,7 @@ import { Tooltip as BaseTooltip } from "@base-ui/react/tooltip";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { Menu as BaseMenu } from "@base-ui/react/menu";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
-import { IconCheck, IconX } from "@tabler/icons-react";
+import { IconCheck } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 import { Kbd } from "./feedback";
 
@@ -241,47 +241,5 @@ export function Dialog({
         </BaseDialog.Popup>
       </BaseDialog.Portal>
     </BaseDialog.Root>
-  );
-}
-
-/** Edge panel for small screens: the sidebar (left), the inspector (bottom). Traps focus, Esc and scrim close. */
-export function Sheet({
-  open,
-  onOpenChange,
-  side,
-  title,
-  className,
-  children,
-}: {
-  open: boolean;
-  onOpenChange: (open: boolean) => void;
-  side: "left" | "right" | "bottom";
-  /** Accessible name; shown as a header only when `header` content is not supplied by children. */
-  title: string;
-  className?: string;
-  children: React.ReactNode;
-}) {
-  return (
-    <BaseDialog.Root open={open} onOpenChange={onOpenChange}>
-      <BaseDialog.Portal>
-        <BaseDialog.Backdrop className="tc-scrim" />
-        <BaseDialog.Popup
-          className={cn("tc-sheet-panel holo-border holo-subtle", className)}
-          data-side={side}
-          aria-label={title}
-        >
-          {side === "bottom" && <div className="tc-sheet-grip" aria-hidden />}
-          {children}
-        </BaseDialog.Popup>
-      </BaseDialog.Portal>
-    </BaseDialog.Root>
-  );
-}
-
-export function SheetClose({ label = "Close" }: { label?: string }) {
-  return (
-    <BaseDialog.Close className="tc-btn tc-btn-ghost tc-btn-sm tc-btn-icon" aria-label={label}>
-      <IconX size={14} stroke={1.5} />
-    </BaseDialog.Close>
   );
 }

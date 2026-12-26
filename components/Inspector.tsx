@@ -13,6 +13,7 @@ import {
 } from "@tabler/icons-react";
 import { useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
+import dynamic from "next/dynamic";
 import { AnimatePresence } from "motion/react";
 import * as m from "motion/react-m";
 import { useRef, useState } from "react";
@@ -21,7 +22,7 @@ import { useThreadCache } from "@/lib/useCacheState";
 import { ThinkingIndicator } from "@/components/Messages";
 import { Button, IconButton } from "@/components/ui/button";
 import { Badge, type BadgeTone } from "@/components/ui/feedback";
-import { Dialog, Sheet } from "@/components/ui/overlay";
+import { Dialog } from "@/components/ui/overlay";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { imageTokens } from "@/convex/lib/images";
@@ -32,6 +33,9 @@ import { cn } from "@/lib/utils";
 import { useWebSearch } from "@/components/WebSearch";
 import { DATE_TAG_TOKENS_ESTIMATE } from "@/convex/lib/dateTag";
 import { SEARCH_TOKENS_ESTIMATE } from "@/convex/lib/webSearch";
+
+// Only small screens show a sheet, so only they load the drawer; it is there before it first opens.
+const Sheet = dynamic(() => import("@/components/ui/sheet").then((s) => s.Sheet));
 
 type State = "cached" | "write" | "provider" | "fresh";
 const BADGE: Record<State, { tone?: BadgeTone; label: string }> = {

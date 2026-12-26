@@ -22,6 +22,7 @@ import {
 import { useConvex, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import type { FunctionReturnType } from "convex/server";
+import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { createContext, use, useEffect, useMemo, useRef, useState } from "react";
@@ -32,7 +33,7 @@ import { THREAD_DRAG_TYPE } from "@/components/Composer";
 import { Button, IconButton } from "@/components/ui/button";
 import { Kbd } from "@/components/ui/feedback";
 import { ChangeToolsDialog } from "@/components/ChangeToolsDialog";
-import { Dialog, Menu, MenuItem, MenuSeparator, Sheet } from "@/components/ui/overlay";
+import { Dialog, Menu, MenuItem, MenuSeparator } from "@/components/ui/overlay";
 import { toast } from "@/components/ui/toast";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
@@ -43,6 +44,9 @@ import { useStoredFlag } from "@/lib/storedFlag";
 import { useThreadView } from "@/lib/useThreadView";
 import { groupThreads } from "@/lib/threadGroups";
 import { cn } from "@/lib/utils";
+
+// Only small screens show a sheet, so only they load the drawer; it is there before it first opens.
+const Sheet = dynamic(() => import("@/components/ui/sheet").then((s) => s.Sheet));
 
 // The query's terms marked in a snippet (search matches each term as a word prefix).
 function Highlight({ text, query }: { text: string; query: string }) {
