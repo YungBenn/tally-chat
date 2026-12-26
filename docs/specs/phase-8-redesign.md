@@ -64,7 +64,7 @@ Rebuild the frontend on the design system, screen by screen, with no change to b
 ### Pages
 
 29. As a new user, I want a calm sign-in card for setting my password the first time and for signing in later, with inline errors and no shaking, so that the first impression is precise.
-30. As a user, I want a home screen with a centered composer, and a one-step "Add a provider to start" when nothing is set up, so that I always know the next step.
+30. As a user, I want a home screen with a centered composer, and the provider form right there when nothing is set up, so that I always know the next step.
 31. As a user, I want the usage page as stat tiles, a stacked daily-spend chart, a hit-rate line and tables, with one highlighted tile, so that I can analyze spend at a glance.
 32. As a user, I want providers as cards with an inline add form that tests the key before saving, so that setup is clear and safe.
 33. As a user, I want settings as calm rows of title, one-sentence explanation and control, saved with a toast or an inline error, so that changing a setting is predictable.
@@ -112,6 +112,7 @@ Built in `components/` from primitives, each matching its guideline: BrandMark (
 ### Layout and responsive
 
 - Desktop shell: sidebar 264 · message column centered, capped at 70ch · inspector 360 when open. Header 48, sticky, `surface-overlay` with 12px blur. Composer dock max 760 with the cost strip 8px under it.
+- Sidebar footer: Usage, Providers, Tools and Settings in two columns, then the budget meter, which opens Usage. Log out is in Settings, General.
 - Breakpoints: under 1200px the inspector renders in a bottom Sheet (560 tall at 1024); under 900px the sidebar renders in a left Sheet (312 wide) opened from a header menu button; at phone width the header is 52 with 44px hit areas and the composer keeps its pickers on one row, icons without labels.
 - One component tree per panel; the breakpoint only changes the container (column vs sheet), so state such as the selected layer survives a resize.
 

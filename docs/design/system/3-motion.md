@@ -35,6 +35,10 @@ Motion explains change and state; it never decorates. It is fast, physical and i
 | Cache warm | dot breathes; ring drains over 5 minutes, ticking once a second | `cachePulse` 4s, `cacheRing` linear | static |
 | Cache cooling → cold | ring color crossfades to `cache-cooling`, then the ring fades out | `duration.slow` | instant |
 | Cost strip receipt | height follows the finger or springs; contents fade in last and out first; the strip stays put | `spring.smooth` | instant height, contents fade 160ms |
+| Composer, home to thread | one composer moves from its old place to its new one; focus moves with it (`Composer`) | `duration.slow`, `ease.enter` | in place at once |
+| Recent threads on home | under 900px, step down into the composer when a draft begins | `transition.enter`, `transition.exit` | fade |
+| Provider choice | the choices stay; the picked one's form opens below them | `variants.banner` | fade |
+| Sidebar open/close | width opens and closes; the content keeps its own width, so nothing reflows | `transition.layout` | instant |
 | Inspector open/close | grid column width with `layout`; layer bars resize with `layout` | `transition.layout` | instant |
 | Branch switch | the count slides 10px in the travel direction; the message crossfades | `variants.branchSlide` | crossfade |
 | Popovers, menus, tooltips | scale 0.97 + fade from the trigger side with `AnimatePresence` | `variants.pop` | fade |

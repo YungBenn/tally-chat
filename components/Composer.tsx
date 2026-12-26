@@ -12,6 +12,7 @@ import { DOCUMENT_ACCEPT, MAX_DOCUMENTS_PER_MESSAGE } from "@/convex/lib/documen
 import { MAX_IMAGES_PER_MESSAGE, imageTokens, type MessageImage } from "@/convex/lib/images";
 import { tokens } from "@/lib/format";
 import { ACCEPT_ATTRIBUTE, prepareAndUpload } from "@/lib/imageUpload";
+import { duration, ease } from "@/lib/motion";
 import { SHORTCUTS } from "@/lib/shortcuts";
 import type { SentAttachments } from "@/lib/optimisticSend";
 import { uploadFile } from "@/lib/uploadFile";
@@ -20,6 +21,11 @@ import { cn } from "@/lib/utils";
 
 // Dragged from the sidebar onto the composer to mention a thread: {"id", "title"}.
 export const THREAD_DRAG_TYPE = "application/x-tally-thread";
+
+// Where the last composer stood as it left the page. The next one starts from there, so going from
+// home to a new thread (or back) moves one composer instead of swapping two.
+let left: { top: number; focused: boolean; at: number } | null = null;
+const TRAVEL_WINDOW = 1000; // ms: later than this it's a new visit, not the same move
 
 // "@query" right before the caret, at the start or after whitespace: a thread mention being typed.
 function mentionAt(value: string, caret: number) {
@@ -134,6 +140,24 @@ export default function Composer({
     el.style.height = `${el.scrollHeight}px`;
   }, [text]);
 
+  const column = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = column.current;
+    if (!el) return;
+    if (left && performance.now() - left.at < TRAVEL_WINDOW) {
+      const dy = left.top - el.getBoundingClientRect().top;
+      if (dy && !matchMedia("(prefers-reduced-motion: reduce)").matches)
+        el.animate?.([{ transform: `translateY(${dy}px)` }, { transform: "none" }], {
+          duration: duration.slow * 1000,
+          easing: `cubic-bezier(${ease.enter})`,
+        });
+      if (left.focused) box.current?.focus({ preventScroll: true });
+    }
+    return () => {
+      left = { top: el.getBoundingClientRect().top, focused: el.contains(document.activeElement), at: performance.now() };
+    };
+  }, []);
+
   useShortcut(SHORTCUTS.focusComposer, () => box.current?.focus(), !off);
   useShortcut(SHORTCUTS.attach, () => fileInput.current?.click(), !off);
 
@@ -247,7 +271,7 @@ export default function Composer({
   const canSend = !!text.trim() && !off && !uploading;
   return (
     <div className="tc-composer-dock">
-      <div className="tc-composer-col">
+      <div ref={column} className="tc-composer-col">
       {banner}
       <div
         className={cn("tc-composer", focused && !off && "holo-border holo-shimmer holo-vivid")}

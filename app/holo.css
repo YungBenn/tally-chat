@@ -104,6 +104,11 @@
   background-image: linear-gradient(var(--border-subtle) 1px, transparent 1px), linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
   background-size: 1.5rem 1.5rem; background-position: -1px -1px;
 }
+.tc-grid-top.tc-grid-bg {
+  background-image: linear-gradient(transparent, var(--background) 24rem),
+    linear-gradient(var(--border-subtle) 1px, transparent 1px), linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);
+  background-size: 100% 100%, 1.5rem 1.5rem, 1.5rem 1.5rem; background-position: 0 0, -1px -1px, -1px -1px;
+}
 .tc-home.tc-grid-bg, main.tc-grid-bg {
   background-image: radial-gradient(60rem 40rem at 50% 42%, transparent, var(--background) 85%),
     linear-gradient(var(--border-subtle) 1px, transparent 1px), linear-gradient(90deg, var(--border-subtle) 1px, transparent 1px);

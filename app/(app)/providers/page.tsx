@@ -13,10 +13,11 @@ import {
 import { useAction, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import { useState } from "react";
+import AddProvider from "@/components/AddProvider";
 import AppPage from "@/components/ChatShell";
 import { Button } from "@/components/ui/button";
-import { Badge, EmptyState } from "@/components/ui/feedback";
-import { Checkbox, Input, SegmentedControl, Switch } from "@/components/ui/fields";
+import { Badge } from "@/components/ui/feedback";
+import { Input, Switch } from "@/components/ui/fields";
 import { Dialog } from "@/components/ui/overlay";
 import { toast } from "@/components/ui/toast";
 import { api } from "@/convex/_generated/api";
@@ -31,11 +32,7 @@ const sentence = (s: string) => (/[.!?]$/.test(s.trim()) ? s.trim() : `${s.trim(
 
 type Provider = NonNullable<ReturnType<typeof useQuery<typeof api.providers.list>>>[number];
 
-const STYLES = {
-  anthropic: { label: "Anthropic", name: "My Anthropic", baseUrl: "https://api.anthropic.com" },
-  "openai-compatible": { label: "OpenAI-compatible", name: "My OpenAI", baseUrl: "https://api.openai.com/v1" },
-} as const;
-type Style = keyof typeof STYLES;
+const STYLES: Record<string, string> = { anthropic: "Anthropic", "openai-compatible": "OpenAI-compatible" };
 
 const initials = (name: string) =>
   name
@@ -68,8 +65,14 @@ export default function ProvidersPage() {
                   </Button>
                 )}
               </div>
+              <p className="-mt-2 text-body-sm text-foreground-muted">
+                Your own API keys, encrypted on your server. Threads can use any model listed here.
+              </p>
               {(adding || providers?.length === 0) && (
-                <AddProvider onDone={() => setAdding(false)} canCancel={!!providers?.length} />
+                <AddProvider
+                  onDone={() => setAdding(false)}
+                  onCancel={providers?.length ? () => setAdding(false) : undefined}
+                />
               )}
               {providers && providers.length > 0 && (
                 <div className="grid gap-3 md:grid-cols-2">
@@ -77,12 +80,6 @@ export default function ProvidersPage() {
                     <ProviderCard key={p._id} provider={p} onOpen={() => setOpenId(p._id)} />
                   ))}
                 </div>
-              )}
-              {providers?.length === 0 && !adding && (
-                <EmptyState
-                  title="No providers yet"
-                  description="Add one above to start chatting. Keys are encrypted and stay on your server."
-                />
               )}
             </>
           )}
@@ -121,113 +118,6 @@ function ProviderCard({ provider, onOpen }: { provider: Provider; onOpen: () => 
   );
 }
 
-// Add a provider (design system: ProviderForm): the key is tested with one free call before it is
-// saved; a rejected key says the provider's reason and that nothing was saved.
-function AddProvider({ onDone, canCancel }: { onDone: () => void; canCancel: boolean }) {
-  const add = useAction(api.providerActions.add);
-  const [style, setStyle] = useState<Style>("anthropic");
-  const [free, setFree] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [saving, setSaving] = useState(false);
-
-  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const formEl = e.currentTarget;
-    const form = new FormData(formEl);
-    setSaving(true);
-    setError(null);
-    try {
-      await add({
-        name: String(form.get("name")),
-        apiStyle: style,
-        baseUrl: String(form.get("baseUrl")),
-        apiKey: String(form.get("apiKey")),
-        free,
-      });
-      toast({ title: "Provider added", body: "The key works; its models are ready to pick." });
-      formEl.reset();
-      onDone();
-    } catch (err) {
-      setError(errorText(err, "Could not add the provider"));
-    }
-    setSaving(false);
-  }
-
-  return (
-    <section className="tc-card tc-pop-in flex flex-col gap-4 p-5">
-      <div>
-        <h2 className="text-heading">Add a provider</h2>
-        <p className="mt-1 text-body-sm text-foreground-muted">
-          Use an API key from your provider&apos;s developer console. A ChatGPT Plus or Claude Pro subscription is not an
-          API key: API usage is billed separately, from the console.
-        </p>
-      </div>
-      <form className="grid gap-3 sm:grid-cols-2" onSubmit={onSubmit}>
-        <div className="flex flex-col items-start gap-1.5 sm:col-span-2">
-          <span className="tc-field-label">API style</span>
-          <SegmentedControl
-            label="API style"
-            value={style}
-            onValueChange={setStyle}
-            options={Object.entries(STYLES).map(([value, { label }]) => ({ value: value as Style, label }))}
-          />
-        </div>
-        <Input key={`name-${style}`} label="Name" name="name" defaultValue={STYLES[style].name} required />
-        <Input
-          key={`url-${style}`}
-          label="Base URL"
-          mono
-          name="baseUrl"
-          defaultValue={STYLES[style].baseUrl}
-          required
-          help={style === "openai-compatible" ? "Include the version path, like /v1." : undefined}
-        />
-        <Input
-          label="API key"
-          fieldClassName="sm:col-span-2"
-          mono
-          name="apiKey"
-          type="password"
-          autoComplete="off"
-          required={style === "anthropic"}
-          help={`Tested with one free call, then encrypted at rest. It is never shown again.${style === "openai-compatible" ? " Leave empty for local servers that need none." : ""}`}
-        />
-        <Checkbox
-          className="sm:col-span-2"
-          checked={free}
-          onCheckedChange={setFree}
-          label="Free provider (local models): record every reply as $0"
-        />
-        <p className="text-caption text-foreground-subtle sm:col-span-2">
-          Private or http addresses, like Ollama on your network, must be on the{" "}
-          <a href="#settings/network" className="text-accent underline underline-offset-2">
-            private host allowlist
-          </a>{" "}
-          first.
-        </p>
-        {error && (
-          <div role="alert" className="tc-fade-in tc-inline-error sm:col-span-2">
-            <IconAlertTriangle size={16} stroke={1.5} className="mt-0.5 shrink-0" />
-            <span>
-              <strong>Could not add the provider.</strong> {sentence(error)} Nothing was saved.
-            </span>
-          </div>
-        )}
-        <div className="flex gap-2 sm:col-span-2">
-          <Button type="submit" variant="primary" loading={saving}>
-            {saving ? "Testing key…" : "Test and save"}
-          </Button>
-          {canCancel && (
-            <Button variant="ghost" onClick={onDone} disabled={saving}>
-              Cancel
-            </Button>
-          )}
-        </div>
-      </form>
-    </section>
-  );
-}
-
 function ProviderDetail({ provider, onBack }: { provider: Provider; onBack: () => void }) {
   const updateModel = useMutation(api.providers.updateModel);
   const remove = useMutation(api.providers.remove);
@@ -260,7 +150,7 @@ function ProviderDetail({ provider, onBack }: { provider: Provider; onBack: () =
       <div className="tc-card grid gap-5 p-5 md:grid-cols-3 md:items-end">
         <div className="flex flex-col gap-1">
           <p className="text-overline text-foreground-muted uppercase">API style</p>
-          <p className="text-body">{STYLES[provider.apiStyle as Style]?.label ?? provider.apiStyle}</p>
+          <p className="text-body">{STYLES[provider.apiStyle] ?? provider.apiStyle}</p>
         </div>
         <div className="flex min-w-0 flex-col gap-1">
           <p className="text-overline text-foreground-muted uppercase">Base URL</p>
