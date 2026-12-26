@@ -66,12 +66,6 @@ export default function ToolsPage() {
                   ))}
                 </div>
               )}
-              {servers?.length === 0 && !adding && (
-                <EmptyState
-                  title="No tool servers yet"
-                  description="Add one above. Header values such as a bearer token are encrypted and stay on your server."
-                />
-              )}
             </>
           )}
         </div>
