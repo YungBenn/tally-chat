@@ -9,7 +9,8 @@ import type { Effort } from "@/convex/lib/effort";
 import { outputCeiling, type OutputMode } from "@/convex/lib/outputModes";
 import { imageTokens } from "@/convex/lib/images";
 import { estimateTokens, usd } from "@/lib/format";
-import { nextSendMicroUsd } from "@/lib/nextSend";
+import CostReceipt from "@/components/CostReceipt";
+import { nextSendMicroUsd, nextSendReceipt } from "@/lib/nextSend";
 import { rollCells } from "@/lib/rolling";
 import { useThreadCache } from "@/lib/useCacheState";
 import { useWebSearch } from "@/components/WebSearch";
@@ -46,18 +47,16 @@ export function RollingNumber({ value }: { value: string }) {
   );
 }
 
-function Strip({
+function StripBody({
   cost,
   cache,
   hit,
-  onOpen,
 }: {
   cost: number | null;
   cache: React.ReactNode;
   hit?: number | null;
-  onOpen?: () => void;
 }) {
-  const body = (
+  return (
     <>
       <span className="tc-cost-left">
         {cost === null ? (
@@ -84,15 +83,6 @@ function Strip({
       </span>
     </>
   );
-  return onOpen ? (
-    <button type="button" className="tc-cost" aria-live="polite" title="Open the inspector" onClick={onOpen}>
-      {body}
-    </button>
-  ) : (
-    <div className="tc-cost" aria-live="polite">
-      {body}
-    </div>
-  );
 }
 
 function CacheLabel({
@@ -111,7 +101,7 @@ function CacheLabel({
 }
 
 // One line under the composer: roughly what the next send costs, the cache status and the
-// thread's hit rate (spec phase 3). Clicking opens the inspector.
+// thread's hit rate (spec phase 3). Opening it unfolds the receipt: the same estimate by line.
 export default function CostStrip({
   threadId,
   draft,
@@ -119,7 +109,8 @@ export default function CostStrip({
   draftDocTokens = 0,
   mode,
   effort,
-  onOpen,
+  inspectorOpen,
+  onToggleInspector,
 }: {
   threadId: Id<"threads">;
   draft: string;
@@ -127,7 +118,8 @@ export default function CostStrip({
   draftDocTokens?: number; // attached documents' text
   mode: OutputMode;
   effort?: Effort; // a per-message change waiting for the send; else the level in force
-  onOpen: () => void;
+  inspectorOpen: boolean;
+  onToggleInspector: () => void;
 }) {
   const data = useQuery(api.inspector.get, { threadId });
   const timing = useThreadCache(threadId);
@@ -135,16 +127,29 @@ export default function CostStrip({
   const search = useWebSearch().on;
   if (!data) return <div className="tc-cost" aria-hidden />;
   const { cache, next, thread } = data;
-  const cost = nextSendMicroUsd({
+  const estimate = {
     prices: next.prices,
-    history: !cache.managed ? "provider" : temp === "cold" ? "cold" : "warm",
+    history: !cache.managed ? ("provider" as const) : temp === "cold" ? ("cold" as const) : ("warm" as const),
     prefixTokens: next.prefixTokens,
-    draftTokens: estimateTokens(draft) + imagesTokens(draftImages) + draftDocTokens + DATE_TAG_TOKENS_ESTIMATE + (search ? SEARCH_TOKENS_ESTIMATE : 0),
+    draftTokens: estimateTokens(draft) + imagesTokens(draftImages) + draftDocTokens + DATE_TAG_TOKENS_ESTIMATE,
     // A reply can't run past the chosen mode's limit.
     expectedOutputTokens:
       next.expectedOutputTokens === null ? null : Math.min(next.expectedOutputTokens, outputCeiling(mode, effort ?? data.effort ?? undefined)),
-  });
-  return <Strip cost={withSearchFee(cost, search)} cache={<CacheLabel cache={{ ...timing, managed: cache.managed }} />} hit={thread.hitRate} onOpen={onOpen} />;
+  };
+  const cost = nextSendMicroUsd({ ...estimate, draftTokens: estimate.draftTokens + (search ? SEARCH_TOKENS_ESTIMATE : 0) });
+  return (
+    <CostReceipt
+      history={estimate.history}
+      receipt={nextSendReceipt({
+        ...estimate,
+        search: search ? { tokens: SEARCH_TOKENS_ESTIMATE, feeMicroUsd: SEARCH_FEE_MICRO_USD_ESTIMATE } : null,
+      })}
+      inspectorOpen={inspectorOpen}
+      onToggleInspector={onToggleInspector}
+    >
+      <StripBody cost={withSearchFee(cost, search)} cache={<CacheLabel cache={{ ...timing, managed: cache.managed }} />} hit={thread.hitRate} />
+    </CostReceipt>
+  );
 }
 
 // On a new thread there's no history yet: the system prompt and the draft go out as fresh input.
@@ -174,7 +179,11 @@ export function NewThreadCostStrip({
       data.systemTokens + estimateTokens(draft) + imagesTokens(draftImages) + draftDocTokens + draftToolTokens + (search ? SEARCH_TOKENS_ESTIMATE : 0),
     expectedOutputTokens: null,
   });
-  return <Strip cost={withSearchFee(cost, search)} cache={<span>new thread</span>} />;
+  return (
+    <div className="tc-cost" aria-live="polite">
+      <StripBody cost={withSearchFee(cost, search)} cache={<span>new thread</span>} />
+    </div>
+  );
 }
 
 // Exa's fee for the search, on top of the tokens its results add. null stays unknown.

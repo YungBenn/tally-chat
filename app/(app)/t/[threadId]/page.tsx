@@ -288,7 +288,8 @@ export default function ThreadPage() {
     scroller.current?.scrollTo({ top: scroller.current.scrollHeight });
   // Follow the last message as it grows (streamed text, tool steps, a status change) and each new
   // turn, only while the reader is at the bottom, so scrolling up to read isn't yanked back.
-  // Watching its size means the streaming row needn't tell the page about each chunk.
+  // Watching its size means the streaming row needn't tell the page about each chunk. The scroller
+  // is watched too: it shrinks as the composer grows or the cost strip's receipt opens.
   const lastId = last?._id;
   useEffect(() => {
     const el = lastId && document.getElementById(`m-${lastId}`);
@@ -297,6 +298,7 @@ export default function ThreadPage() {
     follow();
     const observer = new ResizeObserver(follow);
     observer.observe(el);
+    if (scroller.current) observer.observe(scroller.current);
     return () => observer.disconnect();
   }, [atBottom, lastId]);
 
@@ -509,7 +511,8 @@ export default function ThreadPage() {
                 draftDocTokens={draftDocTokens}
                 mode={mode}
                 effort={pendingEffort ?? undefined}
-                onOpen={toggleInspector}
+                inspectorOpen={inspectorShown}
+                onToggleInspector={toggleInspector}
               />
             }
             controls={
