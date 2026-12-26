@@ -805,6 +805,10 @@ button.tc-cost:hover .tc-cost-chevron { color: var(--foreground); }
 .tc-more:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
 .tc-more svg { transition: transform 160ms var(--ease-standard); }
 .tc-more[aria-expanded="true"] svg { transform: rotate(180deg); }
+.tc-budget-meter { margin: 0.5rem 0.375rem 0; padding: 0.75rem; display: flex; flex-direction: column; gap: 0.5rem; border-radius: var(--radius-popover); border: 1px solid var(--border); background: var(--surface-raised); transition: border-color 160ms var(--ease-standard); }
+.tc-budget-meter:hover { border-color: var(--border-strong); }
+.tc-budget-meter:focus-visible { outline: 2px solid var(--ring); outline-offset: 1px; }
+@media (hover: none) { .tc-kbd { display: none; } }
 button.tc-provider { width: 100%; cursor: pointer; transition: border-color 160ms var(--ease-standard), background-color 160ms; color: inherit; font: inherit; }
 button.tc-provider:hover { border-color: var(--border-strong); }
 .tc-inline-error { display: flex; gap: 0.5rem; padding: 0.75rem; border-radius: var(--radius-popover); background: var(--danger-soft); color: var(--danger); font: 400 0.8125rem/1.25rem var(--font-sans); }

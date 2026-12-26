@@ -38,6 +38,7 @@ Motion explains change and state; it never decorates. It is fast, physical and i
 | Composer, home to thread | one composer moves from its old place to its new one; focus moves with it (`Composer`) | `duration.slow`, `ease.enter` | in place at once |
 | Recent threads on home | under 900px, step down into the composer when a draft begins | `transition.enter`, `transition.exit` | fade |
 | Provider choice | the choices stay; the picked one's form opens below them | `variants.banner` | fade |
+| Sidebar open/close | width opens and closes; the content keeps its own width, so nothing reflows | `transition.layout` | instant |
 | Inspector open/close | grid column width with `layout`; layer bars resize with `layout` | `transition.layout` | instant |
 | Branch switch | the count slides 10px in the travel direction; the message crossfades | `variants.branchSlide` | crossfade |
 | Popovers, menus, tooltips | scale 0.97 + fade from the trigger side with `AnimatePresence` | `variants.pop` | fade |

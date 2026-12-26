@@ -112,6 +112,7 @@ Built in `components/` from primitives, each matching its guideline: BrandMark (
 ### Layout and responsive
 
 - Desktop shell: sidebar 264 · message column centered, capped at 70ch · inspector 360 when open. Header 48, sticky, `surface-overlay` with 12px blur. Composer dock max 760 with the cost strip 8px under it.
+- Sidebar footer: Usage, Providers, Tools and Settings in two columns, then the budget meter, which opens Usage. Log out is in Settings, General.
 - Breakpoints: under 1200px the inspector renders in a bottom Sheet (560 tall at 1024); under 900px the sidebar renders in a left Sheet (312 wide) opened from a header menu button; at phone width the header is 52 with 44px hit areas and the composer keeps its pickers on one row, icons without labels.
 - One component tree per panel; the breakpoint only changes the container (column vs sheet), so state such as the selected layer survives a resize.
 

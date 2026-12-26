@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "convex/react";
+import Link from "next/link";
 import { Badge, ProgressBar } from "@/components/ui/feedback";
 import { api } from "@/convex/_generated/api";
 import { todayIn, usd } from "@/lib/format";
@@ -15,13 +16,13 @@ export function useTodayBudget() {
   return { ...budget, budgetMicroUsd: budget.budgetMicroUsd, ratio, today };
 }
 
-/** The sidebar's compact meter: amount, bar, and a status badge that mirrors the budget banner. */
-export default function BudgetMeter() {
+/** The sidebar's compact meter: amount, bar, and a status badge that mirrors the budget banner. Opens Usage. */
+export default function BudgetMeter({ onNavigate }: { onNavigate?: () => void }) {
   const b = useTodayBudget();
   if (!b) return null;
   const pct = Math.round(b.ratio * 100);
   return (
-    <div className="mx-1.5 mt-2.5 flex flex-col gap-2 rounded-popover border border-border bg-surface-raised p-3">
+    <Link href="/usage" onClick={onNavigate} className="tc-budget-meter">
       <div className="flex items-center gap-2">
         <span className="flex-1 text-overline text-foreground-muted uppercase">Today</span>
         <span className="tc-mono text-mono-sm text-foreground">{usd(b.spentMicroUsd)}</span>
@@ -47,6 +48,6 @@ export default function BudgetMeter() {
           </Badge>
         </div>
       ) : null}
-    </div>
+    </Link>
   );
 }

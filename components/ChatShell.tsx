@@ -1,12 +1,10 @@
 "use client";
 
-import { useAuthActions } from "@convex-dev/auth/react";
 import {
   IconChartBar,
   IconDots,
   IconLayoutSidebarLeftCollapse,
   IconLayoutSidebarLeftExpand,
-  IconLogout,
   IconMenu2,
   IconMessagePlus,
   IconPencil,
@@ -23,6 +21,8 @@ import { useConvex, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import type { FunctionReturnType } from "convex/server";
 import dynamic from "next/dynamic";
+import { AnimatePresence } from "motion/react";
+import * as m from "motion/react-m";
 import Link from "next/link";
 import { useParams, usePathname, useRouter } from "next/navigation";
 import { createContext, use, useEffect, useMemo, useRef, useState } from "react";
@@ -38,6 +38,7 @@ import { toast } from "@/components/ui/toast";
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { SHORTCUTS } from "@/lib/shortcuts";
+import { transition } from "@/lib/motion";
 import { useMedia, NARROW } from "@/lib/useMedia";
 import { useShortcut, useShortcutLabel } from "@/lib/useShortcut";
 import { useStoredFlag } from "@/lib/storedFlag";
@@ -284,7 +285,6 @@ function Sidebar({
       ];
   const path = usePathname();
   const router = useRouter();
-  const { signOut } = useAuthActions();
   const newThreadKbd = useShortcutLabel(SHORTCUTS.newThread);
   const searchKbd = useShortcutLabel(SHORTCUTS.search);
 
@@ -406,33 +406,27 @@ function Sidebar({
               <p className="tc-sidebar-note">No threads yet.</p>
             )}
       </nav>
-      <div className="flex shrink-0 flex-col border-t border-border px-1.5 pt-1.5 pb-2">
-        {NAV.map(({ href, label, icon: Icon }) => (
-          <Link
-            key={href}
-            href={href}
-            onClick={onNavigate}
-            aria-current={path === href ? "page" : undefined}
-            className="tc-nav"
-          >
-            <Icon size={16} stroke={1.5} />
-            {label}
-          </Link>
-        ))}
-        {/* Settings open as a dialog over the current page (SettingsDialog). */}
-        <a href="#settings" onClick={onNavigate} className="tc-nav">
-          <IconSettings size={16} stroke={1.5} />
-          Settings
-        </a>
-        <button
-          type="button"
-          className="tc-nav"
-          onClick={() => void signOut().then(() => router.push("/signin"))}
-        >
-          <IconLogout size={16} stroke={1.5} />
-          Log out
-        </button>
-        <BudgetMeter />
+      <div className="shrink-0 border-t border-border px-1.5 pt-1.5 pb-2">
+        <nav aria-label="Pages" className="grid grid-cols-2 gap-0.5">
+          {NAV.map(({ href, label, icon: Icon }) => (
+            <Link
+              key={href}
+              href={href}
+              onClick={onNavigate}
+              aria-current={path === href ? "page" : undefined}
+              className="tc-nav"
+            >
+              <Icon size={16} stroke={1.5} />
+              {label}
+            </Link>
+          ))}
+          {/* Settings open as a dialog over the current page (SettingsDialog). */}
+          <a href="#settings" onClick={onNavigate} className="tc-nav">
+            <IconSettings size={16} stroke={1.5} />
+            Settings
+          </a>
+        </nav>
+        <BudgetMeter onNavigate={onNavigate} />
       </div>
     </div>
   );
@@ -504,19 +498,29 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const showDocked = !narrow && sidebarOpen;
   return (
     <div className="flex h-dvh bg-background">
-      {showDocked && (
-        <aside
-          className="flex w-sidebar shrink-0 flex-col border-r border-border"
-          aria-label="Sidebar"
-        >
-          <Sidebar
-            close={() => setSidebarOpen(false)}
-            closeLabel="Close sidebar"
-            closeKbd={sidebarKbd}
-            searchRef={searchRef}
-          />
-        </aside>
-      )}
+      {/* Its width opens and closes like the inspector's; the content keeps its own, so nothing reflows. */}
+      <AnimatePresence initial={false}>
+        {showDocked && (
+          <m.aside
+            key="sidebar"
+            className="flex shrink-0 justify-end overflow-hidden border-r border-border"
+            aria-label="Sidebar"
+            initial={{ width: 0 }}
+            animate={{ width: "16.5rem" }}
+            exit={{ width: 0 }}
+            transition={transition.layout}
+          >
+            <div className="h-full w-sidebar shrink-0">
+              <Sidebar
+                close={() => setSidebarOpen(false)}
+                closeLabel="Close sidebar"
+                closeKbd={sidebarKbd}
+                searchRef={searchRef}
+              />
+            </div>
+          </m.aside>
+        )}
+      </AnimatePresence>
       {narrow && (
         <Sheet
           open={sheetOpen}

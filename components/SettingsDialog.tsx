@@ -3,6 +3,7 @@
 import {
   IconAdjustmentsHorizontal,
   IconArrowUpRight,
+  IconLogout,
   IconCoin,
   IconCpu,
   IconSearch,
@@ -11,9 +12,11 @@ import {
   IconWorldSearch,
   IconX,
 } from "@tabler/icons-react";
+import { useAuthActions } from "@convex-dev/auth/react";
 import { useAction, useMutation, useQuery } from "convex/react";
 import { ConvexError } from "convex/values";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Dialog as BaseDialog } from "@base-ui/react/dialog";
 import { Fragment, useRef, useState, useSyncExternalStore } from "react";
 import { Button, IconButton } from "@/components/ui/button";
@@ -393,6 +396,23 @@ function DailyBudget() {
   );
 }
 
+function Session() {
+  const router = useRouter();
+  const { signOut } = useAuthActions();
+  return (
+    <SettingsRow
+      title="This device"
+      control={
+        <Button variant="outline" icon={<IconLogout />} onClick={() => void signOut().then(() => router.push("/signin"))}>
+          Log out
+        </Button>
+      }
+    >
+      Sign out of tally.chat in this browser.
+    </SettingsRow>
+  );
+}
+
 function CacheBreakConfirm() {
   const settings = useQuery(api.settings.get);
   const setThreshold = useMutation(api.settings.setCacheBreakConfirm);
@@ -651,11 +671,12 @@ const SECTIONS = [
     label: "General",
     icon: IconAdjustmentsHorizontal,
     group: 0,
-    terms: "custom instructions system prompt about me time zone timezone day",
+    terms: "custom instructions system prompt about me time zone timezone day log out logout sign out session",
     Content: () => (
       <>
         <CustomInstructions />
         <TimeZone />
+        <Session />
       </>
     ),
   },
