@@ -768,6 +768,11 @@ button.tc-cost:hover .tc-cost-chevron { color: var(--foreground); }
   .tc-home { padding: 1.5rem 0.75rem 0.75rem; gap: 1rem; justify-content: flex-end; }
   .tc-home-hero { margin-block: auto; padding-block: 1rem; }
 }
+.tc-recent { width: 100%; max-width: var(--layout-composer); display: flex; flex-direction: column; }
+.tc-recent-row { display: flex; align-items: center; gap: 0.625rem; height: 2.75rem; padding: 0 0.75rem; border-radius: var(--radius-control); font: 400 0.875rem/1.25rem var(--font-sans); color: var(--foreground-muted); }
+.tc-recent-row svg { flex: none; color: var(--foreground-subtle); }
+.tc-recent-row:hover { background: var(--surface-hover); color: var(--foreground); }
+.tc-recent-row:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
 
 /* Pages: usage, providers, settings, import (tickets 11-13) */
 .tc-page { flex: 1; min-height: 0; overflow-y: auto; padding: 2.5rem 3rem; }

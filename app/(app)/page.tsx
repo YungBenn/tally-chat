@@ -10,6 +10,7 @@ import BudgetBanner, { useSendingPaused } from "@/components/BudgetBanner";
 import BrandMark from "@/components/BrandMark";
 import AppPage from "@/components/ChatShell";
 import Composer from "@/components/Composer";
+import RecentThreads from "@/components/RecentThreads";
 import ModeControl from "@/components/ModeControl";
 import { ToolPickerButton, useToolPicker } from "@/components/ToolPicker";
 import { SearchToggle, useWebSearch } from "@/components/WebSearch";
@@ -206,6 +207,7 @@ export default function NewThread() {
           </p>
         </div>
         {firstRun && <AddProvider className="w-full max-w-composer" onDone={() => setConnected(true)} />}
+        <RecentThreads hidden={firstRun || !!draft.trim()} />
         {!firstRun && (
           <Composer
             disabled={!selected}
