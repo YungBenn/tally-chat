@@ -21,18 +21,21 @@ export default function BrandMark({
   draw?: boolean;
 }) {
   const id = useId();
-  // Reduced motion: the mark is simply drawn (pathLength is not a transform, so MotionConfig skips nothing).
+  // Reduced motion: the mark is there at once (pathLength is not a transform, so MotionConfig skips
+  // nothing). Only the timing changes: the server can't know the setting, and other props would leave
+  // its hidden first frame in place.
   const reduced = useReducedMotion();
-  const animate = draw && !reduced;
   const path = (i: number) =>
-    animate
+    draw
       ? {
           initial: { pathLength: 0, opacity: 0 },
           animate: { pathLength: 1, opacity: 1 },
-          transition: {
-            pathLength: { duration: duration.draw, ease: ease.inOut, delay: i * 0.12 },
-            opacity: { duration: 0.01, delay: i * 0.12 },
-          },
+          transition: reduced
+            ? { duration: 0 }
+            : {
+                pathLength: { duration: duration.draw, ease: ease.inOut, delay: i * 0.12 },
+                opacity: { duration: 0.01, delay: i * 0.12 },
+              },
         }
       : {};
   return (
