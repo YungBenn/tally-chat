@@ -66,7 +66,7 @@ function StripBody({
             <strong>
               ~<RollingNumber value={usd(cost)} />
             </strong>
-            <span>next</span>
+            <span className="next">next</span>
           </>
         )}
         <span className="sep">·</span>

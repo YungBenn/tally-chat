@@ -657,7 +657,7 @@ textarea.tc-input { height: auto; min-height: 5.25rem; padding: 0.625rem 0.75rem
 @keyframes tc-msg-in { from { opacity: 0; transform: translateY(0.5rem); } }
 .tc-reveal { opacity: 0; transition: opacity 160ms var(--ease-standard); }
 .tc-turn:hover .tc-reveal, .tc-turn:focus-within .tc-reveal { opacity: 1; }
-@media (hover: none) { .tc-reveal { opacity: 1; } }
+@media (hover: none) { .tc-reveal { opacity: 1; } .tc-turn-user { margin-bottom: 1rem; } }
 .tc-msg-actions .tc-btn-sm { --h: 1.75rem; }
 .tc-edit-card { width: 85%; display: flex; flex-direction: column; gap: 0.625rem; padding: 1rem; border-radius: var(--radius-card);
   background: var(--surface-raised); border: 1px solid var(--border-strong); box-shadow: var(--shadow-raised); animation: tc-fade 240ms var(--ease-standard); }
@@ -859,13 +859,26 @@ button.tc-provider:hover { border-color: var(--border-strong); }
   .tc-appbar { height: 3.25rem; padding: 0 0.25rem 0 0.25rem; gap: 0.25rem; }
   .tc-appbar > h1 { padding-left: 0.25rem; }
   .tc-appbar .tc-btn-icon { min-width: 2.75rem; min-height: 2.75rem; }
-  .tc-composer-bar { flex-wrap: nowrap; }
-  /* Only the controls scroll; attach and send keep their size at the edges. */
+}
+/* On a phone every picker fits one row: labels drop to their icons and the model name gives way first. */
+@media (max-width: 639.98px) {
+  .tc-composer-bar { flex-wrap: nowrap; gap: 0; padding: 0.25rem; }
   .tc-composer-bar > :not(.tc-composer-controls) { flex-shrink: 0; }
-  .tc-composer-controls { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin: -0.25rem 0; padding: 0.25rem 2px; }
+  .tc-composer-controls { flex: 1; flex-wrap: nowrap; gap: 0; overflow-x: auto; scrollbar-width: none; }
   .tc-composer-controls::-webkit-scrollbar { display: none; }
-  .tc-composer-controls > * { flex: none; }
-  .tc-composer-controls { -webkit-mask-image: linear-gradient(90deg, #000 85%, transparent); mask-image: linear-gradient(90deg, #000 85%, transparent); padding-right: 1.5rem; }
+  .tc-composer-bar .grow { display: none; }
+  .tc-composer-bar .tc-btn-icon { min-width: 2.5rem; min-height: 2.5rem; }
+  .tc-picker { min-width: 2.5rem; height: 2.5rem; flex: none; justify-content: center; }
+  .tc-picker-model { flex: 0 1 auto; min-width: 5.5rem; justify-content: flex-start; }
+  .tc-picker-model svg { flex: none; }
+  .tc-picker-text { display: none; }
+}
+.tc-menu-item-tall { height: auto; padding-block: 0.5rem; }
+@media (hover: none) { .tc-menu-item { min-height: 2.5rem; } }
+@media (max-width: 379.98px) { .tc-cost .next { display: none; } }
+/* iOS zooms the page when a field under 16px takes focus. */
+@media (hover: none) {
+  .tc-composer-input, .tc-input:is(input, textarea), .tc-input input, .tc-mp-search input, .tc-thread-input { font-size: max(16px, 1rem); }
 }
 .tc-attach-link { color: inherit; text-decoration: none; transition: border-color 120ms; }
 .tc-attach-link:hover { border-color: var(--border-strong); }

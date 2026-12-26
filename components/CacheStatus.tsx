@@ -106,7 +106,10 @@ export default function CacheStatus({
         aria-label={`Cache ${temp}${time ? `, ${time} left` : ""}. Open the inspector`}
       >
         <CacheGlyph temp={temp} remaining={remaining} />
-        cache {temp}
+        <span>
+          <span className="max-[639.98px]:hidden">cache </span>
+          {temp}
+        </span>
         {time && <span className="tc-num">{time}</span>}
       </button>
     </Tooltip>

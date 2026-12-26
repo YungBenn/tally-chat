@@ -6,6 +6,7 @@ import {
   IconPin,
   IconTrash,
   IconDownload,
+  IconDots,
 } from "@tabler/icons-react";
 import { useMutation } from "convex/react";
 import { useQuery } from "convex-helpers/react/cache/hooks";
@@ -26,12 +27,12 @@ import { Button as UiButton, IconButton } from "@/components/ui/button";
 import { Badge, EmptyState } from "@/components/ui/feedback";
 import { CheckpointMarker, JumpToLatest, CacheBreakDialog } from "@/components/Messages";
 import MessageRow, { ThreadBusyContext, ThreadRowContext, type ThreadMessage } from "@/components/MessageRow";
-import { Dialog, Menu, MenuItem, Tooltip } from "@/components/ui/overlay";
+import { Dialog, Menu, MenuItem, MenuSeparator, Tooltip } from "@/components/ui/overlay";
 import { exportFileName, toJson, toMarkdown } from "@/lib/exportThread";
 import { rethrowSendError } from "@/lib/sendError";
 import { SHORTCUTS } from "@/lib/shortcuts";
 import { useShortcut, useShortcutLabel } from "@/lib/useShortcut";
-import { COMPACT, useMedia } from "@/lib/useMedia";
+import { COMPACT, NARROW, useMedia } from "@/lib/useMedia";
 import { toast } from "@/components/ui/toast";
 import { imageTokens } from "@/convex/lib/images";
 import { SEARCH_TOKENS_ESTIMATE } from "@/convex/lib/webSearch";
@@ -235,6 +236,7 @@ export default function ThreadPage() {
   const [sheetOpen, setSheetOpen] = useState(false);
   // The column on wide screens, a bottom sheet under 1200px (spec phase 8).
   const compact = useMedia(COMPACT);
+  const narrow = useMedia(NARROW);
   const inspectorShown = compact ? sheetOpen : inspectorOpen;
   const toggleInspector = () =>
     compact ? setSheetOpen(!sheetOpen) : setInspectorOpen(!inspectorOpen);
@@ -394,21 +396,38 @@ export default function ThreadPage() {
           {thread && (
             <Menu
               align="end"
-              trigger={<IconButton icon={<IconDownload />} label="Export thread" />}
+              trigger={
+                narrow ? (
+                  <IconButton icon={<IconDots />} label="Thread actions" />
+                ) : (
+                  <IconButton icon={<IconDownload />} label="Export thread" />
+                )
+              }
             >
               <MenuItem onClick={() => download(exportFileName(thread.title, "md"), toMarkdown(thread, new Date()), "text/markdown")}>
-                Markdown
+                {narrow ? "Export as Markdown" : "Markdown"}
               </MenuItem>
               <MenuItem onClick={() => download(exportFileName(thread.title, "json"), toJson(thread, new Date()), "application/json")}>
-                JSON, with usage and cost
+                {narrow ? "Export as JSON, with usage and cost" : "JSON, with usage and cost"}
               </MenuItem>
+              {/* A phone's header has room for the title or for three buttons, not both. */}
+              {narrow && (
+                <>
+                  <MenuSeparator />
+                  <MenuItem danger icon={<IconTrash size={16} stroke={1.5} />} onClick={() => setConfirmDelete(true)}>
+                    Delete thread
+                  </MenuItem>
+                </>
+              )}
             </Menu>
           )}
-          <IconButton
-            icon={<IconTrash />}
-            label="Delete thread"
-            onClick={() => setConfirmDelete(true)}
-          />
+          {!narrow && (
+            <IconButton
+              icon={<IconTrash />}
+              label="Delete thread"
+              onClick={() => setConfirmDelete(true)}
+            />
+          )}
           <IconButton
             icon={<IconLayoutSidebarRight />}
             label="Toggle inspector"

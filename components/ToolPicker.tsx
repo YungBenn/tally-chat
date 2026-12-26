@@ -104,7 +104,7 @@ export function ToolPickerButton({ picker }: { picker: ReturnType<typeof useTool
       trigger={
         <button type="button" className="tc-picker" aria-label={`Tools: ${chosen.size} selected`}>
           <IconTool size={14} stroke={1.75} />
-          Tools
+          <span className="tc-picker-text">Tools</span>
           <span className="tc-num">{chosen.size}</span>
         </button>
       }

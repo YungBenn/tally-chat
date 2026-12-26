@@ -37,7 +37,7 @@ export function ModelPickerButton({
   ...rest
 }: { name: string; oneOff?: boolean } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
-    <button type="button" className={cn("tc-picker", oneOff && "tc-picker-on", className)} {...rest}>
+    <button type="button" className={cn("tc-picker tc-picker-model", oneOff && "tc-picker-on", className)} {...rest}>
       <IconCpu size={14} stroke={1.5} />
       <span className="tc-picker-name">{name}</span>
       <IconChevronDown size={12} stroke={1.5} />
