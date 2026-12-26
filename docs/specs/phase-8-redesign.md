@@ -64,7 +64,7 @@ Rebuild the frontend on the design system, screen by screen, with no change to b
 ### Pages
 
 29. As a new user, I want a calm sign-in card for setting my password the first time and for signing in later, with inline errors and no shaking, so that the first impression is precise.
-30. As a user, I want a home screen with a centered composer, and a one-step "Add a provider to start" when nothing is set up, so that I always know the next step.
+30. As a user, I want a home screen with a centered composer, and the provider form right there when nothing is set up, so that I always know the next step.
 31. As a user, I want the usage page as stat tiles, a stacked daily-spend chart, a hit-rate line and tables, with one highlighted tile, so that I can analyze spend at a glance.
 32. As a user, I want providers as cards with an inline add form that tests the key before saving, so that setup is clear and safe.
 33. As a user, I want settings as calm rows of title, one-sentence explanation and control, saved with a toast or an inline error, so that changing a setting is predictable.

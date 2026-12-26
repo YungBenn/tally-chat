@@ -1,15 +1,14 @@
 "use client";
 
-import { IconPlus, IconX } from "@tabler/icons-react";
+import { IconX } from "@tabler/icons-react";
 import { useMutation, useQuery } from "convex/react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import type { FunctionReturnType } from "convex/server";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import AddProvider from "@/components/AddProvider";
 import BudgetBanner, { useSendingPaused } from "@/components/BudgetBanner";
 import BrandMark from "@/components/BrandMark";
 import AppPage from "@/components/ChatShell";
-import { EmptyState } from "@/components/ui/feedback";
 import Composer from "@/components/Composer";
 import ModeControl from "@/components/ModeControl";
 import { ToolPickerButton, useToolPicker } from "@/components/ToolPicker";
@@ -153,6 +152,13 @@ export default function NewThread() {
         label: `${p.name} · ${m.displayName}`,
       })),
   );
+  const firstRun = providers?.length === 0;
+  // The form that had focus gives way to the composer: writing the first message comes next.
+  const home = useRef<HTMLDivElement>(null);
+  const [connected, setConnected] = useState(false);
+  useEffect(() => {
+    if (connected && !firstRun) home.current?.querySelector("textarea")?.focus();
+  }, [connected, firstRun]);
   const settings = useQuery(api.settings.get);
   const [choice, setChoice] = useState<string | null>(null);
   const paused = useSendingPaused();
@@ -188,32 +194,19 @@ export default function NewThread() {
 
   return (
     <AppPage>
-      <div className="tc-home tc-grid-bg">
-        {providers && options.length === 0 ? (
-          <EmptyState
-            className="w-full max-w-lg"
-            title="Add a provider to start"
-            description="Connect Anthropic, OpenAI, OpenRouter, Ollama or any OpenAI-compatible API with your own key. Keys stay on your server."
-            action={
-              <Link
-                href="/providers"
-                className="tc-btn tc-btn-primary holo-border holo-sweep"
-              >
-                <IconPlus size={16} stroke={1.5} />
-                Add a provider
-              </Link>
-            }
-          />
-        ) : (
-          <div className="flex flex-col items-center gap-2 text-center">
-            <BrandMark size={48} draw />
-            <h1 className="mt-3 text-display">Start a thread</h1>
-            <p className="text-body text-balance text-foreground-muted">
-              Pick a model and effort. The estimate below updates as you type.
-            </p>
-          </div>
-        )}
-        {(!providers || options.length > 0) && (
+      <div ref={home} className="tc-home tc-grid-bg">
+        {/* The hero stays put; only what's under it changes once there is a model to talk to. */}
+        <div className="tc-home-hero">
+          <BrandMark size={48} draw />
+          <h1 className="mt-3 text-display">Start a thread</h1>
+          <p className="max-w-md text-body text-balance text-foreground-muted">
+            {firstRun
+              ? "First, connect a provider with your own API key. It's encrypted and stays on your server."
+              : "Pick a model and effort. The estimate below updates as you type."}
+          </p>
+        </div>
+        {firstRun && <AddProvider className="w-full max-w-composer" onDone={() => setConnected(true)} />}
+        {!firstRun && (
           <Composer
             disabled={!selected}
             paused={paused}
