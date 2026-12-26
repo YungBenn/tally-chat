@@ -5,6 +5,8 @@ import { Select as BaseSelect } from "@base-ui/react/select";
 import { Switch as BaseSwitch } from "@base-ui/react/switch";
 import { Checkbox as BaseCheckbox } from "@base-ui/react/checkbox";
 import { IconAlertCircle, IconCheck, IconChevronDown } from "@tabler/icons-react";
+import * as m from "motion/react-m";
+import { spring } from "@/lib/motion";
 import { cn } from "@/lib/utils";
 
 type FieldProps = { label?: React.ReactNode; help?: React.ReactNode; error?: React.ReactNode };
@@ -287,6 +289,14 @@ export function SegmentedControl<V extends string>({
       aria-label={label}
       aria-disabled={disabled || undefined}
     >
+      <m.span
+        className="tc-seg-thumb"
+        style={{ width: `calc((100% - 4px) / ${options.length})` }}
+        initial={false}
+        animate={{ x: `${options.findIndex((o) => o.value === value) * 100}%` }}
+        transition={spring.snappy}
+        aria-hidden
+      />
       {options.map((o, i) => {
         const on = o.value === value;
         return (
