@@ -17,4 +17,5 @@ export function useMedia(query: string) {
 
 // Layout breakpoints (spec phase 8, "Layout and responsive").
 export const NARROW = "(max-width: 899.98px)"; // sidebar becomes a left sheet
+export const PHONE = "(max-width: 639.98px)"; // the composer's pickers drop their labels to fit one row
 export const COMPACT = "(max-width: 1199.98px)"; // inspector becomes a bottom sheet

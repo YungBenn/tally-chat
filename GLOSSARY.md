@@ -103,7 +103,7 @@ The panel that shows what is in a thread's context window and what each part cos
 _Avoid_: Context viewer, debug panel
 
 **Cost strip**:
-The one-line summary under the composer showing the next send's estimated cost, cache status and hit rate.
+The one-line summary under the composer showing the next send's estimated cost, cache status and hit rate. On a thread it unfolds its **receipt**: the same estimate, line by line.
 _Avoid_: Status bar, footer
 
 **Cache status**:

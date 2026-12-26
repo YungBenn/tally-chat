@@ -28,7 +28,7 @@ A `/usage` page shows the last 30 days: daily spend, spend per model, cache hit 
 10. As a user, I want the net money caching saved in this thread (read discount minus write premium minus upkeep), shown even when negative, so that I can see whether caching pays off.
 11. As a user, I want the inspector closed by default and remembered open or closed on this device, so that the chat stays calm unless I want the numbers.
 12. As a keyboard user, I want `⌘I` to toggle the inspector, so that I can open it without the mouse.
-13. As a phone user, I want the inspector as a bottom sheet opened from the cost strip, so that it works on a small screen.
+13. As a phone user, I want the inspector as a bottom sheet opened from the cost strip's receipt, so that it works on a small screen.
 14. As a user of an OpenAI-compatible provider, I want the inspector to say the provider caches on its own and show what it reported, so that I'm not shown breakpoints that don't exist.
 15. As a user of a model with no price, I want costs shown as unknown rather than guessed, so that the numbers never lie.
 16. As a user of a free provider, I want costs shown as $0, so that local models don't look expensive.
@@ -52,7 +52,7 @@ A `/usage` page shows the last 30 days: daily spend, spend per model, cache hit 
 25. As a user, I want the estimate prefixed with `~`, so that I know it is an estimate.
 26. As a user, I want the estimate to price the history as a cache read when the cache is warm and as a cache write when it is cold, so that it reflects what the provider will charge.
 27. As a user, I want the estimate to include a typical reply's output cost for this thread, so that it approximates the whole turn, not only the input.
-28. As a user, I want to click the cost strip to open the inspector, so that the detail is one click away.
+28. As a user, I want to click the cost strip to unfold its receipt, with the inspector one click further, so that the detail is close by.
 29. As a user starting a new thread, I want the strip to show what the first message costs, so that the empty state is useful too.
 
 ### Cache status chip

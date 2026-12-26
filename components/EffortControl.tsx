@@ -50,7 +50,7 @@ export default function EffortControl({
           disabled={disabled}
         >
           <EffortBars level={value} />
-          {value}
+          <span className="tc-picker-text">{value}</span>
         </button>
       }
       className="w-72"

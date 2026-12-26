@@ -24,11 +24,12 @@ export function SearchToggle({ on, onChange }: { on: boolean; onChange: (on: boo
       <button
         type="button"
         className="tc-picker"
+        aria-label="Search the web"
         aria-pressed={on}
         onClick={() => onChange(!on)}
       >
         <IconWorld size={14} stroke={1.75} />
-        Search
+        <span className="tc-picker-text">Search</span>
       </button>
     </Tooltip>
   );
